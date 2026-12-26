@@ -1,0 +1,8 @@
+{
+  "name": "fixture-express-zod",
+  "private": true,
+  "dependencies": {
+    "express": "^4.21.0",
+    "zod": "^3.23.0"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "peeko",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "peeko": "./dist/cli.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@clack/prompts": "^0.9.1",
+    "@peeko/contract": "workspace:*",
+    "@peeko/core": "workspace:*",
+    "@peeko/ui": "workspace:*",
+    "@peeko/worker": "workspace:*",
+    "picocolors": "^1.1.1"
+  }
+}
