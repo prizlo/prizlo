@@ -15,7 +15,7 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "lint:browser-bundle": "node scripts/check-browser-bundle.mjs",
-    "check": "pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm lint:browser-bundle",
+    "check": "pnpm lint && pnpm build && pnpm typecheck && pnpm test && pnpm lint:browser-bundle",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "prepare": "lefthook install || true"
