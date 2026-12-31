@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { diffContracts, formatDiffMarkdown, parseContractLock } from '@peeko/contract';
+import { diffContracts, formatDiffMarkdown, parseContractLock } from '@prizlo/contract';
 
 export interface DiffOptions {
   cwd: string;
@@ -13,12 +13,12 @@ export function runDiffCommand(options: DiffOptions): {
   nonBreakingCount: number;
   markdown: string;
 } {
-  const headPath = options.headPath ?? path.join(options.cwd, '.peeko/dist/contract-lock.json');
+  const headPath = options.headPath ?? path.join(options.cwd, '.prizlo/dist/contract-lock.json');
   if (!fs.existsSync(options.basePath)) {
     throw new Error(`Base lockfile not found: ${options.basePath}`);
   }
   if (!fs.existsSync(headPath)) {
-    throw new Error(`Head lockfile not found: ${headPath}. Run "peeko build" first.`);
+    throw new Error(`Head lockfile not found: ${headPath}. Run "prizlo build" first.`);
   }
 
   const base = parseContractLock(fs.readFileSync(options.basePath, 'utf8'));

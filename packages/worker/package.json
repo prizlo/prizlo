@@ -1,5 +1,5 @@
 {
-  "name": "@peeko/worker",
+  "name": "@prizlo/worker",
   "version": "0.1.0",
   "type": "module",
   "license": "MIT",
@@ -18,7 +18,17 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@peeko/contract": "workspace:*",
-    "@peeko/core": "workspace:*"
+    "@prizlo/contract": "workspace:*",
+    "@prizlo/core": "workspace:*"
+  },
+  "description": "Cloudflare Worker with GitHub Team OAuth gate and stateless 3-tool Stage MCP server for Prizlo.",
+  "homepage": "https://prizlo.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prizlo/prizlo.git",
+    "directory": "packages/worker"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

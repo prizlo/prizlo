@@ -1,4 +1,4 @@
-import type { PeekoManifest } from '@peeko/core';
+import type { PrizloManifest } from '@prizlo/core';
 import { describe, expect, it } from 'vitest';
 import {
   diffContracts,
@@ -8,7 +8,7 @@ import {
   serializeContractLock,
 } from '../src/index.js';
 
-const baseManifest: PeekoManifest = {
+const baseManifest: PrizloManifest = {
   schemaVersion: '1.0.0',
   generatedAt: '2026-12-26T00:00:00.000Z',
   framework: 'express',
@@ -48,10 +48,10 @@ const baseManifest: PeekoManifest = {
   ],
 };
 
-describe('@peeko/contract', () => {
+describe('@prizlo/contract', () => {
   it('generates compact llms-api.txt and round-trips canonical lockfile', () => {
     const txt = generateLlmsApiTxt(baseManifest);
-    expect(txt).toContain('# Peeko API Contract (sha256: aaaaaaaaaaaa)');
+    expect(txt).toContain('# Prizlo API Contract (sha256: aaaaaaaaaaaa)');
     expect(txt).toContain('GET /groups/{id} [auth]');
     expect(txt).toContain('name: string(3..30)*');
 
@@ -62,7 +62,7 @@ describe('@peeko/contract', () => {
   });
 
   it('detects all breaking and non-breaking contract changes accurately', () => {
-    const headManifest: PeekoManifest = {
+    const headManifest: PrizloManifest = {
       ...baseManifest,
       manifestSha256: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
       endpoints: [

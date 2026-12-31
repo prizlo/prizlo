@@ -113,7 +113,7 @@ export async function ensureHoppscotchStaticUi(
   const layer = platformManifest.layers?.[layerIdx];
   if (!layer?.digest) throw new Error(`Missing layer ${layerIdx} in Hoppscotch manifest`);
 
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'peeko-hopp-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'prizlo-hopp-'));
   const tarPath = path.join(tmpDir, 'layer.tar.gz');
   const extractDir = path.join(tmpDir, 'extract');
   fs.mkdirSync(extractDir, { recursive: true });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { scanVirtualFiles, toHoppscotchBundle } from '../src/index.js';
 
-describe('@peeko/core scanners', () => {
+describe('@prizlo/core scanners', () => {
   it('scans Express routes with mounted prefix, auth middleware, Zod schema, and inline override', async () => {
     const manifest = await scanVirtualFiles({
       'package.json': JSON.stringify({ dependencies: { express: '^4.21.0', zod: '^3.23.0' } }),
@@ -22,7 +22,7 @@ describe('@peeko/core scanners', () => {
         });
         groupsRouter.get('/groups/:groupId', requireAuth, (req, res) => res.json({}));
         groupsRouter.post('/groups', requireAuth, validateBody(CreateGroupSchema), (req, res) => res.json({}));
-        // @peeko POST /groups/bulk auth=true allowMcpMutation=true summary="Bulk Create Groups"
+        // @prizlo POST /groups/bulk auth=true allowMcpMutation=true summary="Bulk Create Groups"
       `,
     });
 
@@ -114,14 +114,14 @@ async def create_project(payload: CreateProject, user = Depends(get_current_user
     expect((postEp?.bodySchema as { required?: string[] })?.required).toEqual(['name', 'seats']);
   });
 
-  it('applies .peeko.overrides.json and exports valid Hoppscotch v6 + v2 bundle without secrets', async () => {
+  it('applies .prizlo.overrides.json and exports valid Hoppscotch v6 + v2 bundle without secrets', async () => {
     const manifest = await scanVirtualFiles({
       'package.json': '{"dependencies":{"express":"^4"}}',
       'routes.js': `
         app.get('/health', (req, res) => res.send('ok'));
         app.get('/users', requireAuth, (req, res) => res.json([]));
       `,
-      '.peeko.overrides.json': JSON.stringify({
+      '.prizlo.overrides.json': JSON.stringify({
         'GET:/health': { ignore: true },
         'GET:/users': { summary: 'List Users' },
       }),

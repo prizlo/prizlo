@@ -1,9 +1,9 @@
 import vm from 'node:vm';
-import { type PeekoManifest, toHoppscotchBundle } from '@peeko/core';
+import { type PrizloManifest, toHoppscotchBundle } from '@prizlo/core';
 import { describe, expect, it } from 'vitest';
-import { buildPeekoSeedScript, patchHoppscotchIndexHtml } from '../src/index.js';
+import { buildPrizloSeedScript, patchHoppscotchIndexHtml } from '../src/index.js';
 
-const manifest: PeekoManifest = {
+const manifest: PrizloManifest = {
   schemaVersion: '1.0.0',
   generatedAt: '2026-12-26T00:00:00.000Z',
   framework: 'express',
@@ -24,13 +24,13 @@ const manifest: PeekoManifest = {
   ],
 };
 
-describe('@peeko/ui', () => {
-  it('patches Hoppscotch index.html env placeholder and injects peeko-seed.js', () => {
+describe('@prizlo/ui', () => {
+  it('patches Hoppscotch index.html env placeholder and injects prizlo-seed.js', () => {
     const html = `<html><head><script>globalThis.import_meta_env = JSON.parse('"import_meta_env_placeholder"')</script></head><body></body></html>`;
     const patched = patchHoppscotchIndexHtml(html);
     expect(patched).not.toContain('import_meta_env_placeholder');
     expect(patched).toContain('/backend/graphql');
-    expect(patched).toContain('<script src="/peeko-seed.js"></script>');
+    expect(patched).toContain('<script src="/prizlo-seed.js"></script>');
   });
 
   it('seeds persistence.v1 localStorage and preserves personal collections and user creds', () => {
@@ -50,8 +50,8 @@ describe('@peeko/ui', () => {
       },
     };
 
-    const bundle = toHoppscotchBundle(manifest, 'Peeko Test');
-    vm.runInNewContext(buildPeekoSeedScript(bundle, manifest.manifestSha256), sandbox);
+    const bundle = toHoppscotchBundle(manifest, 'Prizlo Test');
+    vm.runInNewContext(buildPrizloSeedScript(bundle, manifest.manifestSha256), sandbox);
 
     const colls = JSON.parse(store.get('persistence.v1:restCollections') ?? '{}');
     expect(colls.json.data).toHaveLength(1);
@@ -70,7 +70,7 @@ describe('@peeko/ui', () => {
     store.set('persistence.v1:environments', JSON.stringify(envs));
 
     vm.runInNewContext(
-      buildPeekoSeedScript(
+      buildPrizloSeedScript(
         bundle,
         '2222222222222222222222222222222222222222222222222222222222222222',
       ),

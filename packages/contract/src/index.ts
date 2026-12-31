@@ -3,6 +3,6 @@ export { parseContractLock, serializeContractLock } from './lockfile.js';
 export { diffContracts, formatDiffMarkdown } from './diff.js';
 export type {
   ContractChangeRule,
-  PeekoContractChange,
-  PeekoContractDiff,
+  PrizloContractChange,
+  PrizloContractDiff,
 } from './diff.js';

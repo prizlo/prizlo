@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { VirtualFileMap } from '@peeko/core';
+import type { VirtualFileMap } from '@prizlo/core';
 
 const IGNORED_DIRS = new Set([
   'node_modules',
@@ -8,8 +8,8 @@ const IGNORED_DIRS = new Set([
   'dist',
   'build',
   '.next',
-  '.peeko',
-  '.peeko-cache',
+  '.prizlo',
+  '.prizlo-cache',
   '.wrangler',
   '__pycache__',
   '.venv',
@@ -32,7 +32,7 @@ export function readRepoVirtualFiles(rootDir: string): VirtualFileMap {
       }
       if (!entry.isFile()) continue;
       const rel = path.relative(rootDir, fullPath).replace(/\\/g, '/');
-      if (!ALLOWED_EXT_RE.test(entry.name) && rel !== '.peeko.overrides.json') continue;
+      if (!ALLOWED_EXT_RE.test(entry.name) && rel !== '.prizlo.overrides.json') continue;
       if (rel === 'package-lock.json' || rel === 'pnpm-lock.yaml' || rel === 'yarn.lock') {
         continue;
       }

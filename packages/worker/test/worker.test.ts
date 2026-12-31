@@ -1,14 +1,14 @@
-import type { PeekoManifest } from '@peeko/core';
+import type { PrizloManifest } from '@prizlo/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   assertMcpCallAllowed,
   assertSafeStageOrigin,
-  createPeekoWorker,
+  createPrizloWorker,
   mintMcpToken,
   stripPortalCookies,
 } from '../src/index.js';
 
-const testManifest: PeekoManifest = {
+const testManifest: PrizloManifest = {
   schemaVersion: '1.0.0',
   generatedAt: '2026-12-26T00:00:00.000Z',
   framework: 'express',
@@ -43,18 +43,18 @@ const testManifest: PeekoManifest = {
 const SECRET = 'test-secret-key-at-least-32-chars-long!!';
 const baseEnv = {
   STAGE_API_ORIGIN: 'https://stage-api.example.com',
-  GITHUB_ORG: 'usepeeko',
+  GITHUB_ORG: 'prizlo',
   GITHUB_TEAM: 'core',
   GITHUB_CLIENT_ID: 'gh-client-id',
   GITHUB_CLIENT_SECRET: 'gh-client-secret',
-  PEEKO_SESSION_SECRET: SECRET,
+  PRIZLO_SESSION_SECRET: SECRET,
 };
 
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('@peeko/worker OWASP 5-lock guards & 3-tool MCP', () => {
+describe('@prizlo/worker OWASP 5-lock guards & 3-tool MCP', () => {
   it('blocks production URLs, read-only mutations, and strips portal cookies', () => {
     expect(() => assertSafeStageOrigin('https://api.example.com')).toThrow(/production/i);
     expect(() => assertSafeStageOrigin('https://example.com/prod/v1')).toThrow(/production/i);
@@ -66,13 +66,13 @@ describe('@peeko/worker OWASP 5-lock guards & 3-tool MCP', () => {
     expect(() => assertMcpCallAllowed(testManifest.endpoints[1])).toThrow(/Read-only/i);
     expect(() => assertMcpCallAllowed(testManifest.endpoints[1], 'true')).not.toThrow();
 
-    expect(stripPortalCookies('peeko_session=x; CF_Authorization=y; theme=dark')).toBe(
+    expect(stripPortalCookies('prizlo_session=x; CF_Authorization=y; theme=dark')).toBe(
       'theme=dark',
     );
   });
 
   it('rejects non-team GitHub members with 403 and allows active team members with 302 session cookie', async () => {
-    const worker = createPeekoWorker(testManifest, '# llms');
+    const worker = createPrizloWorker(testManifest, '# llms');
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: RequestInfo | URL) => {
@@ -118,11 +118,11 @@ describe('@peeko/worker OWASP 5-lock guards & 3-tool MCP', () => {
       baseEnv,
     );
     expect(allowed.status).toBe(302);
-    expect(allowed.headers.get('set-cookie')).toContain('peeko_session=');
+    expect(allowed.headers.get('set-cookie')).toContain('prizlo_session=');
   });
 
   it('serves 3 meta-tools over stateless /mcp, enforces auth, blocks mutations, and frames Stage responses', async () => {
-    const worker = createPeekoWorker(testManifest, '# llms');
+    const worker = createPrizloWorker(testManifest, '# llms');
 
     const unauth = await worker.fetch(
       new Request('https://portal.example.com/mcp', {
@@ -133,7 +133,7 @@ describe('@peeko/worker OWASP 5-lock guards & 3-tool MCP', () => {
     );
     expect(unauth.status).toBe(401);
 
-    const { token } = await mintMcpToken('alice', 'usepeeko', 'core', SECRET);
+    const { token } = await mintMcpToken('alice', 'prizlo', 'core', SECRET);
 
     const listRes = await worker.fetch(
       new Request('https://portal.example.com/mcp', {
@@ -211,7 +211,7 @@ describe('@peeko/worker OWASP 5-lock guards & 3-tool MCP', () => {
   });
 
   it('answers Hoppscotch /backend/graphql probe and serves RFC 9728 OAuth 2.1 metadata', async () => {
-    const worker = createPeekoWorker(testManifest, '# llms');
+    const worker = createPrizloWorker(testManifest, '# llms');
     const gqlRes = await worker.fetch(
       new Request('https://portal.example.com/backend/graphql', { method: 'POST' }),
       baseEnv,

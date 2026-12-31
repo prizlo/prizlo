@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { BUILT_IN_SCANNERS } from '@peeko/core';
-import { assertSafeStageOrigin } from '@peeko/worker';
+import { BUILT_IN_SCANNERS } from '@prizlo/core';
+import { assertSafeStageOrigin } from '@prizlo/worker';
 import { readRepoVirtualFiles } from '../fs/readRepo.js';
 
 export interface DoctorCheck {
@@ -45,12 +45,12 @@ export function runDoctorCommand(cwd: string): DoctorResult {
         },
   );
 
-  const configPath = path.join(cwd, 'peeko.config.json');
+  const configPath = path.join(cwd, 'prizlo.config.json');
   if (!fs.existsSync(configPath)) {
     checks.push({
-      name: 'peeko.config.json',
+      name: 'prizlo.config.json',
       status: 'warn',
-      detail: 'Missing peeko.config.json (run "peeko init")',
+      detail: 'Missing prizlo.config.json (run "prizlo init")',
     });
   } else {
     try {
@@ -65,13 +65,13 @@ export function runDoctorCommand(cwd: string): DoctorResult {
       const orgTeam =
         cfg.githubOrg && cfg.githubTeam ? `${cfg.githubOrg}/${cfg.githubTeam}` : 'unset';
       checks.push({
-        name: 'peeko.config.json',
+        name: 'prizlo.config.json',
         status: 'pass',
         detail: `Valid config (team: ${orgTeam})`,
       });
     } catch (err) {
       checks.push({
-        name: 'peeko.config.json',
+        name: 'prizlo.config.json',
         status: 'fail',
         detail: err instanceof Error ? err.message : String(err),
       });
@@ -85,33 +85,33 @@ export function runDoctorCommand(cwd: string): DoctorResult {
       : {
           name: 'wrangler.jsonc',
           status: 'warn',
-          detail: 'Missing wrangler.jsonc (run "peeko init")',
+          detail: 'Missing wrangler.jsonc (run "prizlo init")',
         },
   );
 
-  const workflowPath = path.join(cwd, '.github/workflows/peeko.yml');
+  const workflowPath = path.join(cwd, '.github/workflows/prizlo.yml');
   checks.push(
     fs.existsSync(workflowPath)
       ? { name: 'GitHub Action workflow', status: 'pass', detail: 'Present' }
       : {
           name: 'GitHub Action workflow',
           status: 'warn',
-          detail: 'Missing .github/workflows/peeko.yml (run "peeko init")',
+          detail: 'Missing .github/workflows/prizlo.yml (run "prizlo init")',
         },
   );
 
-  const lockPath = path.join(cwd, '.peeko/dist/contract-lock.json');
+  const lockPath = path.join(cwd, '.prizlo/dist/contract-lock.json');
   checks.push(
     fs.existsSync(lockPath)
       ? {
           name: 'Contract lockfile',
           status: 'pass',
-          detail: 'Built (.peeko/dist/contract-lock.json)',
+          detail: 'Built (.prizlo/dist/contract-lock.json)',
         }
       : {
           name: 'Contract lockfile',
           status: 'warn',
-          detail: 'Not built yet (run "peeko build")',
+          detail: 'Not built yet (run "prizlo build")',
         },
   );
 

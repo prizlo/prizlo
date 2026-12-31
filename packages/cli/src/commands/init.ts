@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as prompts from '@clack/prompts';
-import { BUILT_IN_SCANNERS } from '@peeko/core';
+import { BUILT_IN_SCANNERS } from '@prizlo/core';
 import { readRepoVirtualFiles } from '../fs/readRepo.js';
 
 export interface InitOptions {
@@ -21,7 +21,7 @@ export async function runInitCommand(options: InitOptions): Promise<void> {
   let stageUrl = options.stageUrl ?? 'https://stage-api.example.com';
 
   if (!options.yes) {
-    prompts.intro('Peeko Setup (< 2 min)');
+    prompts.intro('Prizlo Setup (< 2 min)');
     const orgInput = await prompts.text({
       message: 'GitHub Organization slug allowed to access this portal:',
       placeholder: githubOrg,
@@ -57,19 +57,19 @@ export async function runInitCommand(options: InitOptions): Promise<void> {
   };
 
   fs.writeFileSync(
-    path.join(options.cwd, 'peeko.config.json'),
+    path.join(options.cwd, 'prizlo.config.json'),
     `${JSON.stringify(config, null, 2)}\n`,
     'utf8',
   );
 
   const wrangler = {
-    name: 'peeko-api-portal',
-    main: '.peeko/dist/worker.mjs',
+    name: 'prizlo-api-portal',
+    main: '.prizlo/dist/worker.mjs',
     compatibility_date: '2026-12-01',
     workers_dev: true,
     preview_urls: false,
     assets: {
-      directory: './.peeko/site',
+      directory: './.prizlo/site',
       binding: 'ASSETS',
       not_found_handling: 'single-page-application',
       run_worker_first: true,
@@ -91,8 +91,8 @@ export async function runInitCommand(options: InitOptions): Promise<void> {
   const workflowDir = path.join(options.cwd, '.github/workflows');
   fs.mkdirSync(workflowDir, { recursive: true });
   fs.writeFileSync(
-    path.join(workflowDir, 'peeko.yml'),
-    `name: Peeko API Portal & Contract Guard
+    path.join(workflowDir, 'prizlo.yml'),
+    `name: Prizlo API Portal & Contract Guard
 
 on:
   pull_request:
@@ -100,13 +100,13 @@ on:
     branches: [develop, staging]
 
 jobs:
-  peeko:
+  prizlo:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: usepeeko/peeko-action@v1
+      - uses: prizlo/prizlo-action@v1
         with:
           mode: \${{ github.event_name == 'pull_request' && 'pr-check' || 'deploy' }}
           stage-url: ${stageUrl}
@@ -120,7 +120,7 @@ jobs:
 
   if (!options.yes) {
     prompts.outro(
-      `Created peeko.config.json (detected: ${detected}), wrangler.jsonc, and .github/workflows/peeko.yml`,
+      `Created prizlo.config.json (detected: ${detected}), wrangler.jsonc, and .github/workflows/prizlo.yml`,
     );
   }
 }

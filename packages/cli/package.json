@@ -1,10 +1,10 @@
 {
-  "name": "peeko",
+  "name": "prizlo",
   "version": "0.1.0",
   "type": "module",
   "license": "MIT",
   "bin": {
-    "peeko": "./dist/cli.js"
+    "prizlo": "./dist/cli.js"
   },
   "files": ["dist"],
   "scripts": {
@@ -14,10 +14,20 @@
   },
   "dependencies": {
     "@clack/prompts": "^0.9.1",
-    "@peeko/contract": "workspace:*",
-    "@peeko/core": "workspace:*",
-    "@peeko/ui": "workspace:*",
-    "@peeko/worker": "workspace:*",
+    "@prizlo/contract": "workspace:*",
+    "@prizlo/core": "workspace:*",
+    "@prizlo/ui": "workspace:*",
+    "@prizlo/worker": "workspace:*",
     "picocolors": "^1.1.1"
+  },
+  "description": "Turn any backend repo into a $0 GitHub-Team-gated API hub, safe 3-tool Stage MCP server, and PR breaking-change guard.",
+  "homepage": "https://prizlo.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prizlo/prizlo.git",
+    "directory": "packages/cli"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

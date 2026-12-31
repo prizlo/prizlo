@@ -1,4 +1,4 @@
-import type { PeekoEndpoint, PeekoManifest } from '@peeko/core';
+import type { PrizloEndpoint, PrizloManifest } from '@prizlo/core';
 
 export type ContractChangeRule =
   | 'ROUTE_REMOVED'
@@ -9,35 +9,35 @@ export type ContractChangeRule =
   | 'ROUTE_ADDED'
   | 'OPTIONAL_FIELD_ADDED';
 
-export interface PeekoContractChange {
+export interface PrizloContractChange {
   severity: 'BREAKING' | 'NON_BREAKING';
   endpointId: string;
   rule: ContractChangeRule;
   message: string;
 }
 
-export interface PeekoContractDiff {
+export interface PrizloContractDiff {
   baseSha256: string;
   headSha256: string;
   breakingCount: number;
   nonBreakingCount: number;
-  changes: PeekoContractChange[];
+  changes: PrizloContractChange[];
 }
 
-function getBodyProps(ep: PeekoEndpoint): Record<string, Record<string, unknown>> {
+function getBodyProps(ep: PrizloEndpoint): Record<string, Record<string, unknown>> {
   const props = ep.bodySchema?.properties;
   return props && typeof props === 'object'
     ? (props as Record<string, Record<string, unknown>>)
     : {};
 }
 
-function getBodyRequired(ep: PeekoEndpoint): Set<string> {
+function getBodyRequired(ep: PrizloEndpoint): Set<string> {
   const req = ep.bodySchema?.required;
   return new Set(Array.isArray(req) ? (req as string[]) : []);
 }
 
-export function diffContracts(base: PeekoManifest, head: PeekoManifest): PeekoContractDiff {
-  const changes: PeekoContractChange[] = [];
+export function diffContracts(base: PrizloManifest, head: PrizloManifest): PrizloContractDiff {
+  const changes: PrizloContractChange[] = [];
   const baseMap = new Map(base.endpoints.map((ep) => [ep.id, ep]));
   const headMap = new Map(head.endpoints.map((ep) => [ep.id, ep]));
 
@@ -170,11 +170,11 @@ export function diffContracts(base: PeekoManifest, head: PeekoManifest): PeekoCo
   };
 }
 
-export function formatDiffMarkdown(diff: PeekoContractDiff): string {
+export function formatDiffMarkdown(diff: PrizloContractDiff): string {
   const header =
     diff.breakingCount > 0
-      ? `### Peeko Contract Check: ${diff.breakingCount} BREAKING change(s)`
-      : `### Peeko Contract Check: Passed (${diff.nonBreakingCount} non-breaking change(s))`;
+      ? `### Prizlo Contract Check: ${diff.breakingCount} BREAKING change(s)`
+      : `### Prizlo Contract Check: Passed (${diff.nonBreakingCount} non-breaking change(s))`;
 
   if (diff.changes.length === 0) {
     return `${header}\n\nNo API contract changes detected.`;

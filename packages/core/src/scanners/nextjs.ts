@@ -14,9 +14,9 @@ import {
 } from '../parsers/babelAst.js';
 import type {
   HttpMethod,
-  PeekoEndpoint,
-  PeekoParam,
-  PeekoScanner,
+  PrizloEndpoint,
+  PrizloParam,
+  PrizloScanner,
   VirtualFileMap,
 } from '../types.js';
 
@@ -70,15 +70,15 @@ function findSchemaInFn(
   return result;
 }
 
-export const nextjsScanner: PeekoScanner = {
+export const nextjsScanner: PrizloScanner = {
   id: 'nextjs',
 
   detect(files: VirtualFileMap): boolean {
     return Object.keys(files).some((filePath) => NEXT_ROUTE_RE.test(filePath));
   },
 
-  scan(files: VirtualFileMap): PeekoEndpoint[] {
-    const endpoints: PeekoEndpoint[] = [];
+  scan(files: VirtualFileMap): PrizloEndpoint[] {
+    const endpoints: PrizloEndpoint[] = [];
 
     for (const [filePath, content] of Object.entries(files)) {
       const normalizedPath = nextFileToEndpointPath(filePath);
@@ -119,7 +119,7 @@ export const nextjsScanner: PeekoScanner = {
           const upper = cand.name.toUpperCase() as HttpMethod;
           if (!NEXT_METHODS.has(upper)) continue;
 
-          const params: PeekoParam[] = extractPathParams(normalizedPath).map((name) => ({
+          const params: PrizloParam[] = extractPathParams(normalizedPath).map((name) => ({
             name,
             location: 'path',
             required: true,

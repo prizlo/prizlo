@@ -1,4 +1,4 @@
-import type { PeekoEndpoint } from '@peeko/core';
+import type { PrizloEndpoint } from '@prizlo/core';
 
 export const PROD_DENYLIST_REGEX = /(^|\.)(api|prod|production)\.|(\/prod(\/|$))/i;
 const SAFE_MCP_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -12,7 +12,7 @@ export function assertSafeStageOrigin(originUrl: string): URL {
   return parsed;
 }
 
-export function assertMcpCallAllowed(endpoint: PeekoEndpoint, envAllowMutations?: string): void {
+export function assertMcpCallAllowed(endpoint: PrizloEndpoint, envAllowMutations?: string): void {
   if (SAFE_MCP_METHODS.has(endpoint.method)) {
     return;
   }
@@ -30,7 +30,7 @@ export function stripPortalCookies(cookieHeader: string | null): string {
   return cookieHeader
     .split(';')
     .map((part) => part.trim())
-    .filter((part) => part && !/^(CF_Authorization|peeko_session)=/i.test(part))
+    .filter((part) => part && !/^(CF_Authorization|prizlo_session)=/i.test(part))
     .join('; ');
 }
 

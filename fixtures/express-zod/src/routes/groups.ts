@@ -17,4 +17,4 @@ groupsRouter.post('/groups', requireAuth, validateBody(CreateGroupSchema), (req,
   res.status(201).json(req.body);
 });
 
-// @peeko GET /health auth=false summary="Health Check"
+// @prizlo GET /health auth=false summary="Health Check"

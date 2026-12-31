@@ -44,16 +44,16 @@ importers:
       '@clack/prompts':
         specifier: ^0.9.1
         version: 0.9.1
-      '@peeko/contract':
+      '@prizlo/contract':
         specifier: workspace:*
         version: link:../contract
-      '@peeko/core':
+      '@prizlo/core':
         specifier: workspace:*
         version: link:../core
-      '@peeko/ui':
+      '@prizlo/ui':
         specifier: workspace:*
         version: link:../ui
-      '@peeko/worker':
+      '@prizlo/worker':
         specifier: workspace:*
         version: link:../worker
       picocolors:
@@ -62,7 +62,7 @@ importers:
 
   packages/contract:
     dependencies:
-      '@peeko/core':
+      '@prizlo/core':
         specifier: workspace:*
         version: link:../core
 
@@ -74,16 +74,16 @@ importers:
 
   packages/ui:
     dependencies:
-      '@peeko/core':
+      '@prizlo/core':
         specifier: workspace:*
         version: link:../core
 
   packages/worker:
     dependencies:
-      '@peeko/contract':
+      '@prizlo/contract':
         specifier: workspace:*
         version: link:../contract
-      '@peeko/core':
+      '@prizlo/core':
         specifier: workspace:*
         version: link:../core
 

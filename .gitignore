@@ -1,7 +1,7 @@
 node_modules
 dist
-.peeko
-.peeko-cache
+.prizlo
+.prizlo-cache
 .wrangler
 *.tsbuildinfo
 .env

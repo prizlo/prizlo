@@ -1,4 +1,4 @@
-import type { PeekoEndpoint, PeekoManifest } from '../types.js';
+import type { PrizloEndpoint, PrizloManifest } from '../types.js';
 
 export interface HoppscotchBundle {
   collection: Record<string, unknown>;
@@ -16,7 +16,7 @@ function formatFolderName(moduleName: string): string {
     .replace(/^./, (c) => c.toUpperCase());
 }
 
-function endpointToRequest(ep: PeekoEndpoint): Record<string, unknown> {
+function endpointToRequest(ep: PrizloEndpoint): Record<string, unknown> {
   const hasBody = ep.bodyExample !== undefined;
   const queryParams = ep.params
     .filter((p) => p.location === 'query')
@@ -90,10 +90,10 @@ function makeEnv(id: string, name: string, baseUrl: string): Record<string, unkn
 }
 
 export function toHoppscotchBundle(
-  manifest: PeekoManifest,
-  title = 'Peeko API Collection',
+  manifest: PrizloManifest,
+  title = 'Prizlo API Collection',
 ): HoppscotchBundle {
-  const byModule = new Map<string, PeekoEndpoint[]>();
+  const byModule = new Map<string, PrizloEndpoint[]>();
   for (const ep of manifest.endpoints) {
     const list = byModule.get(ep.module) || [];
     list.push(ep);
@@ -102,7 +102,7 @@ export function toHoppscotchBundle(
 
   const folders = Array.from(byModule.entries()).map(([moduleName, list]) => ({
     v: 6,
-    _ref_id: `coll_peeko_${moduleName}`,
+    _ref_id: `coll_prizlo_${moduleName}`,
     name: formatFolderName(moduleName),
     folders: [],
     requests: list.map(endpointToRequest),
@@ -114,7 +114,7 @@ export function toHoppscotchBundle(
   return {
     collection: {
       v: 6,
-      _ref_id: 'coll_peeko_root',
+      _ref_id: 'coll_prizlo_root',
       name: title,
       folders,
       requests: [],
@@ -127,10 +127,10 @@ export function toHoppscotchBundle(
       variables: [],
     },
     environments: [
-      makeEnv('peeko-stage-actor-1', 'Stage - Actor 1 (Owner / Admin)', manifest.stageBasePath),
-      makeEnv('peeko-stage-actor-2', 'Stage - Actor 2 (Member)', manifest.stageBasePath),
-      makeEnv('peeko-stage-actor-3', 'Stage - Actor 3 (Secondary)', manifest.stageBasePath),
-      makeEnv('peeko-local-offline', 'Local (localhost:3000)', 'http://localhost:3000'),
+      makeEnv('prizlo-stage-actor-1', 'Stage - Actor 1 (Owner / Admin)', manifest.stageBasePath),
+      makeEnv('prizlo-stage-actor-2', 'Stage - Actor 2 (Member)', manifest.stageBasePath),
+      makeEnv('prizlo-stage-actor-3', 'Stage - Actor 3 (Secondary)', manifest.stageBasePath),
+      makeEnv('prizlo-local-offline', 'Local (localhost:3000)', 'http://localhost:3000'),
     ],
   };
 }

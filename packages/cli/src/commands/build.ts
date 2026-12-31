@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { generateLlmsApiTxt, serializeContractLock } from '@peeko/contract';
-import { type ScanOptions, scanVirtualFiles, toHoppscotchBundle } from '@peeko/core';
+import { generateLlmsApiTxt, serializeContractLock } from '@prizlo/contract';
+import { type ScanOptions, scanVirtualFiles, toHoppscotchBundle } from '@prizlo/core';
 import {
-  buildPeekoSeedScript,
+  buildPrizloSeedScript,
   ensureHoppscotchStaticUi,
   patchHoppscotchIndexHtml,
-} from '@peeko/ui';
+} from '@prizlo/ui';
 import { readRepoVirtualFiles } from '../fs/readRepo.js';
 
 export interface BuildOptions {
@@ -21,7 +21,7 @@ export async function runBuildCommand(options: BuildOptions): Promise<{
   manifestSha256: string;
   outDir: string;
 }> {
-  const configPath = path.join(options.cwd, 'peeko.config.json');
+  const configPath = path.join(options.cwd, 'prizlo.config.json');
   const fileConfig = fs.existsSync(configPath)
     ? (JSON.parse(fs.readFileSync(configPath, 'utf8')) as {
         framework?: ScanOptions['framework'];
@@ -37,12 +37,12 @@ export async function runBuildCommand(options: BuildOptions): Promise<{
 
   const llmsTxt = generateLlmsApiTxt(manifest);
   const lockJson = serializeContractLock(manifest);
-  const hoppBundle = toHoppscotchBundle(manifest, `Peeko (${path.basename(options.cwd)})`);
+  const hoppBundle = toHoppscotchBundle(manifest, `Prizlo (${path.basename(options.cwd)})`);
 
-  const outDir = path.join(options.cwd, '.peeko/dist');
+  const outDir = path.join(options.cwd, '.prizlo/dist');
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(
-    path.join(outDir, 'peeko-manifest.json'),
+    path.join(outDir, 'prizlo-manifest.json'),
     `${JSON.stringify(manifest, null, 2)}\n`,
   );
   fs.writeFileSync(path.join(outDir, 'llms-api.txt'), llmsTxt, 'utf8');
@@ -56,17 +56,17 @@ export async function runBuildCommand(options: BuildOptions): Promise<{
     `${JSON.stringify(hoppBundle.environments, null, 2)}\n`,
   );
 
-  const workerEntry = `import { createPeekoWorker } from '@peeko/worker';
-import manifest from './peeko-manifest.json' with { type: 'json' };
+  const workerEntry = `import { createPrizloWorker } from '@prizlo/worker';
+import manifest from './prizlo-manifest.json' with { type: 'json' };
 const llmsApiTxt = ${JSON.stringify(llmsTxt)};
-export default createPeekoWorker(manifest, llmsApiTxt);
+export default createPrizloWorker(manifest, llmsApiTxt);
 `;
   fs.writeFileSync(path.join(outDir, 'worker.mjs'), workerEntry, 'utf8');
 
   if (!options.jsonOnly) {
-    const cacheRoot = path.join(options.cwd, '.peeko-cache');
+    const cacheRoot = path.join(options.cwd, '.prizlo-cache');
     const cachedUiDir = await ensureHoppscotchStaticUi(cacheRoot);
-    const siteDir = path.join(options.cwd, '.peeko/site');
+    const siteDir = path.join(options.cwd, '.prizlo/site');
     fs.rmSync(siteDir, { recursive: true, force: true });
     fs.cpSync(cachedUiDir, siteDir, { recursive: true });
 
@@ -74,8 +74,8 @@ export default createPeekoWorker(manifest, llmsApiTxt);
     const patchedHtml = patchHoppscotchIndexHtml(fs.readFileSync(indexPath, 'utf8'));
     fs.writeFileSync(indexPath, patchedHtml, 'utf8');
     fs.writeFileSync(
-      path.join(siteDir, 'peeko-seed.js'),
-      buildPeekoSeedScript(hoppBundle, manifest.manifestSha256),
+      path.join(siteDir, 'prizlo-seed.js'),
+      buildPrizloSeedScript(hoppBundle, manifest.manifestSha256),
       'utf8',
     );
     fs.writeFileSync(path.join(siteDir, 'llms-api.txt'), llmsTxt, 'utf8');

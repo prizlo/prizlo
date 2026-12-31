@@ -15,9 +15,9 @@ import {
 } from '../parsers/babelAst.js';
 import type {
   HttpMethod,
-  PeekoEndpoint,
-  PeekoParam,
-  PeekoScanner,
+  PrizloEndpoint,
+  PrizloParam,
+  PrizloScanner,
   VirtualFileMap,
 } from '../types.js';
 
@@ -131,7 +131,7 @@ function hasAuthMiddleware(args: unknown[]): boolean {
   return false;
 }
 
-export const expressScanner: PeekoScanner = {
+export const expressScanner: PrizloScanner = {
   id: 'express',
 
   detect(files: VirtualFileMap): boolean {
@@ -145,8 +145,8 @@ export const expressScanner: PeekoScanner = {
     );
   },
 
-  scan(files: VirtualFileMap): PeekoEndpoint[] {
-    const endpoints: PeekoEndpoint[] = [];
+  scan(files: VirtualFileMap): PrizloEndpoint[] {
+    const endpoints: PrizloEndpoint[] = [];
     const routerPrefixes = extractRouterPrefixes(files);
     const globalSchemas = collectGlobalSchemas(files);
     const seen = new Set<string>();
@@ -188,7 +188,7 @@ export const expressScanner: PeekoScanner = {
         if (seen.has(id)) return;
         seen.add(id);
 
-        const params: PeekoParam[] = extractPathParams(fullPath).map((name) => ({
+        const params: PrizloParam[] = extractPathParams(fullPath).map((name) => ({
           name,
           location: 'path',
           required: true,

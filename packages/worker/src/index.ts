@@ -1,10 +1,10 @@
-import type { PeekoManifest } from '@peeko/core';
-import { type PeekoEnv, getActiveSession, handleGitHubAuthRoutes } from './auth/githubTeam.js';
+import type { PrizloManifest } from '@prizlo/core';
+import { type PrizloEnv, getActiveSession, handleGitHubAuthRoutes } from './auth/githubTeam.js';
 import { handleMcpAuthRoutes } from './auth/mcpToken.js';
 import { handleMcpRequest } from './mcp/server.js';
 import { buildStageProxyRequest } from './proxy/stage.js';
 
-export type { PeekoEnv } from './auth/githubTeam.js';
+export type { PrizloEnv } from './auth/githubTeam.js';
 export {
   PROD_DENYLIST_REGEX,
   assertMcpCallAllowed,
@@ -35,9 +35,9 @@ function handleStaticHoppscotchBackend(request: Request): Response | null {
   return new Response(JSON.stringify({ ok: true, mode: 'static' }), { status: 200, headers });
 }
 
-export function createPeekoWorker(manifest: PeekoManifest, llmsApiTxt: string) {
+export function createPrizloWorker(manifest: PrizloManifest, llmsApiTxt: string) {
   return {
-    async fetch(request: Request, env: PeekoEnv): Promise<Response> {
+    async fetch(request: Request, env: PrizloEnv): Promise<Response> {
       const url = new URL(request.url);
 
       const authRes = await handleGitHubAuthRoutes(request, env);
@@ -66,7 +66,7 @@ export function createPeekoWorker(manifest: PeekoManifest, llmsApiTxt: string) {
           status: 200,
           headers: {
             'Content-Type': 'text/plain; charset=utf-8',
-            'X-Peeko-Manifest-Sha256': manifest.manifestSha256,
+            'X-Prizlo-Manifest-Sha256': manifest.manifestSha256,
           },
         });
       }

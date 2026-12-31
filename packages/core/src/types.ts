@@ -4,7 +4,7 @@ export type FrameworkKind = 'express' | 'nextjs' | 'fastapi' | 'mixed';
 
 export type VirtualFileMap = Record<string, string>;
 
-export interface PeekoParam {
+export interface PrizloParam {
   name: string;
   location: 'path' | 'query' | 'header';
   required: boolean;
@@ -16,7 +16,7 @@ export interface PeekoParam {
   example?: string | number | boolean;
 }
 
-export interface PeekoEndpoint {
+export interface PrizloEndpoint {
   id: string;
   module: string;
   summary: string;
@@ -25,35 +25,35 @@ export interface PeekoEndpoint {
   requiresAuth: boolean;
   allowMcpMutation: boolean;
   sourceFile: string;
-  params: PeekoParam[];
+  params: PrizloParam[];
   bodySchema?: Record<string, unknown>;
   bodyExample?: Record<string, unknown>;
   xorBodyGroups?: string[][];
 }
 
-export interface PeekoManifest {
+export interface PrizloManifest {
   schemaVersion: '1.0.0';
   generatedAt: string;
   framework: FrameworkKind;
   manifestSha256: string;
   stageBasePath: string;
-  endpoints: PeekoEndpoint[];
+  endpoints: PrizloEndpoint[];
 }
 
-export interface PeekoScanner {
+export interface PrizloScanner {
   id: string;
   detect(files: VirtualFileMap): boolean;
-  scan(files: VirtualFileMap): PeekoEndpoint[];
+  scan(files: VirtualFileMap): PrizloEndpoint[];
 }
 
 export interface ScanOptions {
   framework?: 'auto' | 'express' | 'nextjs' | 'fastapi' | 'mixed';
   stageBasePath?: string;
   generatedAt?: string;
-  extraScanners?: PeekoScanner[];
+  extraScanners?: PrizloScanner[];
 }
 
-export interface PeekoOverrideEntry {
+export interface PrizloOverrideEntry {
   ignore?: boolean;
   summary?: string;
   module?: string;
@@ -61,4 +61,4 @@ export interface PeekoOverrideEntry {
   allowMcpMutation?: boolean;
 }
 
-export type PeekoOverridesFile = Record<string, PeekoOverrideEntry>;
+export type PrizloOverridesFile = Record<string, PrizloOverrideEntry>;

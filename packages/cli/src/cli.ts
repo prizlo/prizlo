@@ -17,16 +17,16 @@ function getFlagValue(args: string[], flag: string): string | undefined {
 
 function printHelp(): void {
   console.log(`
-peeko v${VERSION}
+prizlo v${VERSION}
 Turn any backend repo into a $0 GitHub-Team-gated Web API UI, 3-tool MCP server, and PR contract guard.
 
 Usage:
-  peeko init [--yes] [--org <slug>] [--team <slug>] [--stage-url <url>]
-  peeko build [--json-only] [--framework auto|express|nextjs|fastapi]
-  peeko dev [--port 8787]
-  peeko verify
-  peeko diff --base <contract-lock.json> [--head <contract-lock.json>] [--fail-on-breaking]
-  peeko doctor
+  prizlo init [--yes] [--org <slug>] [--team <slug>] [--stage-url <url>]
+  prizlo build [--json-only] [--framework auto|express|nextjs|fastapi]
+  prizlo dev [--port 8787]
+  prizlo verify
+  prizlo diff --base <contract-lock.json> [--head <contract-lock.json>] [--fail-on-breaking]
+  prizlo doctor
 `);
 }
 
@@ -69,7 +69,7 @@ async function main(): Promise<void> {
     });
     console.log(
       pc.green(
-        `peeko build complete: ${res.endpointCount} endpoint(s) (sha256: ${res.manifestSha256.slice(0, 12)}) -> ${path.relative(cwd, res.outDir)}`,
+        `prizlo build complete: ${res.endpointCount} endpoint(s) (sha256: ${res.manifestSha256.slice(0, 12)}) -> ${path.relative(cwd, res.outDir)}`,
       ),
     );
     return;
@@ -79,7 +79,7 @@ async function main(): Promise<void> {
     const res = runVerifyCommand(cwd);
     console.log(
       pc.green(
-        `peeko verify passed: ${res.endpointCount} endpoint(s), zero prod URLs, zero embedded secrets (sha256: ${res.manifestSha256.slice(0, 12)}).`,
+        `prizlo verify passed: ${res.endpointCount} endpoint(s), zero prod URLs, zero embedded secrets (sha256: ${res.manifestSha256.slice(0, 12)}).`,
       ),
     );
     return;

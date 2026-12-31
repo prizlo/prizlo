@@ -1,11 +1,11 @@
 import { signHmacJwt, verifyHmacJwt } from './crypto.js';
-import { type PeekoEnv, getActiveSession } from './githubTeam.js';
+import { type PrizloEnv, getActiveSession } from './githubTeam.js';
 
 export interface McpTokenPayload extends Record<string, unknown> {
   sub: string;
   org: string;
   team: string;
-  aud: 'peeko-mcp';
+  aud: 'prizlo-mcp';
   exp: number;
 }
 
@@ -22,7 +22,7 @@ export async function mintMcpToken(
       sub: subject,
       org,
       team,
-      aud: 'peeko-mcp',
+      aud: 'prizlo-mcp',
       exp: Math.floor(Date.now() / 1000) + MCP_TOKEN_TTL_SEC,
     },
     secret,
@@ -32,27 +32,27 @@ export async function mintMcpToken(
 
 export async function verifyMcpBearerToken(
   request: Request,
-  env: PeekoEnv,
+  env: PrizloEnv,
 ): Promise<McpTokenPayload | null> {
   if (env.DISABLE_AUTH === 'true') {
     return {
       sub: 'local-dev',
       org: env.GITHUB_ORG || 'local',
       team: env.GITHUB_TEAM || 'local',
-      aud: 'peeko-mcp',
+      aud: 'prizlo-mcp',
       exp: Math.floor(Date.now() / 1000) + MCP_TOKEN_TTL_SEC,
     };
   }
-  if (!env.PEEKO_SESSION_SECRET) return null;
+  if (!env.PRIZLO_SESSION_SECRET) return null;
   const auth = request.headers.get('authorization');
   if (!auth || !/^Bearer\s+/i.test(auth)) return null;
   const raw = auth.replace(/^Bearer\s+/i, '').trim();
-  return verifyHmacJwt<McpTokenPayload>(raw, env.PEEKO_SESSION_SECRET, 'peeko-mcp');
+  return verifyHmacJwt<McpTokenPayload>(raw, env.PRIZLO_SESSION_SECRET, 'prizlo-mcp');
 }
 
 export async function handleMcpAuthRoutes(
   request: Request,
-  env: PeekoEnv,
+  env: PrizloEnv,
 ): Promise<Response | null> {
   const url = new URL(request.url);
 
@@ -79,8 +79,8 @@ export async function handleMcpAuthRoutes(
         headers: { 'Content-Type': 'application/json; charset=utf-8' },
       });
     }
-    if (!env.PEEKO_SESSION_SECRET) {
-      return new Response(JSON.stringify({ error: 'PEEKO_SESSION_SECRET not configured' }), {
+    if (!env.PRIZLO_SESSION_SECRET) {
+      return new Response(JSON.stringify({ error: 'PRIZLO_SESSION_SECRET not configured' }), {
         status: 500,
         headers: { 'Content-Type': 'application/json; charset=utf-8' },
       });
@@ -89,7 +89,7 @@ export async function handleMcpAuthRoutes(
       session.sub,
       session.org,
       session.team,
-      env.PEEKO_SESSION_SECRET,
+      env.PRIZLO_SESSION_SECRET,
     );
     return new Response(JSON.stringify(minted), {
       status: 200,

@@ -4,10 +4,10 @@ import {
   makeSummary,
   normalizeEndpointPath,
 } from '../hash.js';
-import type { HttpMethod, PeekoEndpoint, PeekoOverridesFile, VirtualFileMap } from '../types.js';
+import type { HttpMethod, PrizloEndpoint, PrizloOverridesFile, VirtualFileMap } from '../types.js';
 
 const INLINE_OVERRIDE_RE =
-  /(?:\/\/|#)\s*@peeko\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+(\S+)([^\r\n]*)/gi;
+  /(?:\/\/|#)\s*@prizlo\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+(\S+)([^\r\n]*)/gi;
 
 function parseAttrs(raw: string): Record<string, string> {
   const attrs: Record<string, string> = {};
@@ -18,10 +18,10 @@ function parseAttrs(raw: string): Record<string, string> {
 }
 
 export function applyInlineAndFileOverrides(
-  endpoints: PeekoEndpoint[],
+  endpoints: PrizloEndpoint[],
   files: VirtualFileMap,
-): PeekoEndpoint[] {
-  const byId = new Map<string, PeekoEndpoint>();
+): PrizloEndpoint[] {
+  const byId = new Map<string, PrizloEndpoint>();
   for (const ep of endpoints) byId.set(ep.id, { ...ep });
 
   for (const [filePath, content] of Object.entries(files)) {
@@ -60,10 +60,10 @@ export function applyInlineAndFileOverrides(
     }
   }
 
-  const overridesRaw = files['.peeko.overrides.json'];
+  const overridesRaw = files['.prizlo.overrides.json'];
   if (overridesRaw) {
     try {
-      const parsed = JSON.parse(overridesRaw) as PeekoOverridesFile;
+      const parsed = JSON.parse(overridesRaw) as PrizloOverridesFile;
       for (const [id, entry] of Object.entries(parsed)) {
         if (entry.ignore) {
           byId.delete(id);

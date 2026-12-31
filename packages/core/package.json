@@ -1,5 +1,5 @@
 {
-  "name": "@peeko/core",
+  "name": "@prizlo/core",
   "version": "0.1.0",
   "type": "module",
   "license": "MIT",
@@ -19,5 +19,15 @@
   },
   "dependencies": {
     "@babel/parser": "^7.26.3"
+  },
+  "description": "Zero-OpenAPI backend route and validator scanners for Prizlo.",
+  "homepage": "https://prizlo.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prizlo/prizlo.git",
+    "directory": "packages/core"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

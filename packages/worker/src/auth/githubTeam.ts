@@ -1,26 +1,26 @@
 import { signHmacJwt, verifyHmacJwt } from './crypto.js';
 
-export interface PeekoEnv {
+export interface PrizloEnv {
   ASSETS?: { fetch(request: Request): Promise<Response> };
   STAGE_API_ORIGIN: string;
   GITHUB_ORG?: string;
   GITHUB_TEAM?: string;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
-  PEEKO_SESSION_SECRET?: string;
+  PRIZLO_SESSION_SECRET?: string;
   MCP_ALLOW_MUTATIONS?: string;
   DISABLE_AUTH?: string;
 }
 
-export interface PeekoSessionPayload extends Record<string, unknown> {
+export interface PrizloSessionPayload extends Record<string, unknown> {
   sub: string;
   org: string;
   team: string;
-  aud: 'peeko-session';
+  aud: 'prizlo-session';
   exp: number;
 }
 
-const SESSION_COOKIE = 'peeko_session';
+const SESSION_COOKIE = 'prizlo_session';
 const SESSION_TTL_SEC = 60 * 60 * 24;
 
 export function parseCookieValue(cookieHeader: string | null, name: string): string | null {
@@ -34,26 +34,26 @@ export function parseCookieValue(cookieHeader: string | null, name: string): str
 
 export async function getActiveSession(
   request: Request,
-  env: PeekoEnv,
-): Promise<PeekoSessionPayload | null> {
+  env: PrizloEnv,
+): Promise<PrizloSessionPayload | null> {
   if (env.DISABLE_AUTH === 'true') {
     return {
       sub: 'local-dev',
       org: env.GITHUB_ORG || 'local',
       team: env.GITHUB_TEAM || 'local',
-      aud: 'peeko-session',
+      aud: 'prizlo-session',
       exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SEC,
     };
   }
-  if (!env.PEEKO_SESSION_SECRET) return null;
+  if (!env.PRIZLO_SESSION_SECRET) return null;
   const raw = parseCookieValue(request.headers.get('cookie'), SESSION_COOKIE);
   if (!raw) return null;
-  return verifyHmacJwt<PeekoSessionPayload>(raw, env.PEEKO_SESSION_SECRET, 'peeko-session');
+  return verifyHmacJwt<PrizloSessionPayload>(raw, env.PRIZLO_SESSION_SECRET, 'prizlo-session');
 }
 
 export async function handleGitHubAuthRoutes(
   request: Request,
-  env: PeekoEnv,
+  env: PrizloEnv,
 ): Promise<Response | null> {
   const url = new URL(request.url);
   if (url.pathname === '/auth/login') {
@@ -76,7 +76,7 @@ export async function handleGitHubAuthRoutes(
       !env.GITHUB_CLIENT_SECRET ||
       !env.GITHUB_ORG ||
       !env.GITHUB_TEAM ||
-      !env.PEEKO_SESSION_SECRET
+      !env.PRIZLO_SESSION_SECRET
     ) {
       return new Response('Missing GitHub OAuth configuration or authorization code', {
         status: 400,
@@ -104,7 +104,7 @@ export async function handleGitHubAuthRoutes(
       headers: {
         Authorization: `Bearer ${tokenJson.access_token}`,
         Accept: 'application/vnd.github+json',
-        'User-Agent': 'peeko-worker',
+        'User-Agent': 'prizlo-worker',
       },
     });
     if (!userRes.ok) {
@@ -121,7 +121,7 @@ export async function handleGitHubAuthRoutes(
         headers: {
           Authorization: `Bearer ${tokenJson.access_token}`,
           Accept: 'application/vnd.github+json',
-          'User-Agent': 'peeko-worker',
+          'User-Agent': 'prizlo-worker',
         },
       },
     );
@@ -146,10 +146,10 @@ export async function handleGitHubAuthRoutes(
         sub: ghUser.login,
         org: env.GITHUB_ORG,
         team: env.GITHUB_TEAM,
-        aud: 'peeko-session',
+        aud: 'prizlo-session',
         exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SEC,
       },
-      env.PEEKO_SESSION_SECRET,
+      env.PRIZLO_SESSION_SECRET,
     );
 
     return new Response(null, {

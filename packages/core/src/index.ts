@@ -5,9 +5,9 @@ import { nextjsScanner } from './scanners/nextjs.js';
 import { applyInlineAndFileOverrides } from './scanners/overrides.js';
 import type {
   FrameworkKind,
-  PeekoEndpoint,
-  PeekoManifest,
-  PeekoScanner,
+  PrizloEndpoint,
+  PrizloManifest,
+  PrizloScanner,
   ScanOptions,
   VirtualFileMap,
 } from './types.js';
@@ -15,12 +15,12 @@ import type {
 export type {
   FrameworkKind,
   HttpMethod,
-  PeekoEndpoint,
-  PeekoManifest,
-  PeekoOverrideEntry,
-  PeekoOverridesFile,
-  PeekoParam,
-  PeekoScanner,
+  PrizloEndpoint,
+  PrizloManifest,
+  PrizloOverrideEntry,
+  PrizloOverridesFile,
+  PrizloParam,
+  PrizloScanner,
   ScanOptions,
   VirtualFileMap,
 } from './types.js';
@@ -28,12 +28,12 @@ export { canonicalStringify, computeSha256Hex } from './hash.js';
 export { toHoppscotchBundle } from './generators/hoppscotch.js';
 export type { HoppscotchBundle } from './generators/hoppscotch.js';
 
-export const BUILT_IN_SCANNERS: PeekoScanner[] = [expressScanner, nextjsScanner, fastapiScanner];
+export const BUILT_IN_SCANNERS: PrizloScanner[] = [expressScanner, nextjsScanner, fastapiScanner];
 
 export async function scanVirtualFiles(
   files: VirtualFileMap,
   options: ScanOptions = {},
-): Promise<PeekoManifest> {
+): Promise<PrizloManifest> {
   const allScanners = [...BUILT_IN_SCANNERS, ...(options.extraScanners ?? [])];
   const requested = options.framework ?? 'auto';
   const activeScanners =
@@ -41,7 +41,7 @@ export async function scanVirtualFiles(
       ? allScanners.filter((s) => s.detect(files))
       : allScanners.filter((s) => s.id === requested);
 
-  const rawEndpoints: PeekoEndpoint[] = [];
+  const rawEndpoints: PrizloEndpoint[] = [];
   for (const scanner of activeScanners) {
     rawEndpoints.push(...scanner.scan(files));
   }

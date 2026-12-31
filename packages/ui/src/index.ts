@@ -7,6 +7,6 @@ export {
 } from './fetchHoppscotch.js';
 export {
   STATIC_HOPPSCOTCH_ENV,
-  buildPeekoSeedScript,
+  buildPrizloSeedScript,
   patchHoppscotchIndexHtml,
 } from './seedScript.js';

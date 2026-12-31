@@ -1,4 +1,4 @@
-import type { PeekoEndpoint, PeekoManifest } from '@peeko/core';
+import type { PrizloEndpoint, PrizloManifest } from '@prizlo/core';
 
 function summarizeBodySchema(schema: Record<string, unknown> | undefined): string {
   if (!schema || typeof schema.properties !== 'object' || schema.properties === null) {
@@ -21,14 +21,14 @@ function summarizeBodySchema(schema: Record<string, unknown> | undefined): strin
   return fields.length > 0 ? `body: { ${fields.join(', ')} }` : '';
 }
 
-export function generateLlmsApiTxt(manifest: PeekoManifest): string {
+export function generateLlmsApiTxt(manifest: PrizloManifest): string {
   const lines: string[] = [
-    `# Peeko API Contract (sha256: ${manifest.manifestSha256.slice(0, 12)})`,
+    `# Prizlo API Contract (sha256: ${manifest.manifestSha256.slice(0, 12)})`,
     `# Framework: ${manifest.framework} | Endpoints: ${manifest.endpoints.length} | Stage: ${manifest.stageBasePath} | MCP: /mcp`,
     '',
   ];
 
-  const byModule = new Map<string, PeekoEndpoint[]>();
+  const byModule = new Map<string, PrizloEndpoint[]>();
   for (const ep of manifest.endpoints) {
     const list = byModule.get(ep.module) || [];
     list.push(ep);

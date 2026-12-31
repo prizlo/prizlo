@@ -1,4 +1,4 @@
-# Peeko
+# Prizlo
 
 Turn any backend repo into a **\$0/month, GitHub-Team-gated Web API UI, stateless 3-tool MCP server (`/mcp`), compact `llms-api.txt` feed, and PR breaking-change guardian** in under 2 minutes.
 
@@ -10,17 +10,17 @@ Turn any backend repo into a **\$0/month, GitHub-Team-gated Web API UI, stateles
 
 | Package | Description |
 | --- | --- |
-| `@peeko/core` | Pure JS/TS AST scanners + Hoppscotch generator (Node & browser safe) |
-| `@peeko/contract` | `llms-api.txt` generator, deterministic lockfile, breaking-change differ |
-| `@peeko/worker` | Cloudflare Workers runtime: GitHub Team OAuth, 3-tool `/mcp`, Stage proxy |
-| `@peeko/ui` | Official Hoppscotch static UI extractor + `localStorage` pre-seeder |
-| `peeko` | CLI: `init`, `build`, `dev`, `verify`, `diff` |
+| `@prizlo/core` | Pure JS/TS AST scanners + Hoppscotch generator (Node & browser safe) |
+| `@prizlo/contract` | `llms-api.txt` generator, deterministic lockfile, breaking-change differ |
+| `@prizlo/worker` | Cloudflare Workers runtime: GitHub Team OAuth, 3-tool `/mcp`, Stage proxy |
+| `@prizlo/ui` | Official Hoppscotch static UI extractor + `localStorage` pre-seeder |
+| `prizlo` | CLI: `init`, `build`, `dev`, `verify`, `diff` |
 
 ## Quickstart
 
 ```bash
-npx peeko init
-npx peeko dev
+npx prizlo init
+npx prizlo dev
 ```
 
 ## Development

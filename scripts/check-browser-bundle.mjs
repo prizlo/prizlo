@@ -3,8 +3,8 @@ import { build } from 'esbuild';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const targets = [
-  { name: '@peeko/core', entry: path.join(ROOT, 'packages/core/dist/index.js') },
-  { name: '@peeko/contract', entry: path.join(ROOT, 'packages/contract/dist/index.js') },
+  { name: '@prizlo/core', entry: path.join(ROOT, 'packages/core/dist/index.js') },
+  { name: '@prizlo/contract', entry: path.join(ROOT, 'packages/contract/dist/index.js') },
 ];
 
 for (const target of targets) {

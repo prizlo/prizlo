@@ -6,9 +6,9 @@ import {
 } from '../hash.js';
 import type {
   HttpMethod,
-  PeekoEndpoint,
-  PeekoParam,
-  PeekoScanner,
+  PrizloEndpoint,
+  PrizloParam,
+  PrizloScanner,
   VirtualFileMap,
 } from '../types.js';
 
@@ -18,7 +18,7 @@ interface PydanticModel {
   example: Record<string, unknown>;
 }
 
-const PY_TYPE_MAP: Record<string, { type: PeekoParam['type']; sample: unknown }> = {
+const PY_TYPE_MAP: Record<string, { type: PrizloParam['type']; sample: unknown }> = {
   str: { type: 'string', sample: 'example' },
   int: { type: 'integer', sample: 1 },
   float: { type: 'number', sample: 1.5 },
@@ -90,7 +90,7 @@ function parsePydanticModels(files: VirtualFileMap): Map<string, PydanticModel> 
   return models;
 }
 
-export const fastapiScanner: PeekoScanner = {
+export const fastapiScanner: PrizloScanner = {
   id: 'fastapi',
 
   detect(files: VirtualFileMap): boolean {
@@ -100,8 +100,8 @@ export const fastapiScanner: PeekoScanner = {
     );
   },
 
-  scan(files: VirtualFileMap): PeekoEndpoint[] {
-    const endpoints: PeekoEndpoint[] = [];
+  scan(files: VirtualFileMap): PrizloEndpoint[] {
+    const endpoints: PrizloEndpoint[] = [];
     const models = parsePydanticModels(files);
 
     for (const [filePath, content] of Object.entries(files)) {
@@ -127,7 +127,7 @@ export const fastapiScanner: PeekoScanner = {
         const prefix = routerPrefixes.get(objName) || '';
         const fullPath = normalizeEndpointPath(prefix ? `${prefix}/${rawPath}` : rawPath);
         const pathParamSet = new Set(extractPathParams(fullPath));
-        const params: PeekoParam[] = [];
+        const params: PrizloParam[] = [];
         let bodyModel: PydanticModel | null = null;
         let requiresAuth = false;
 

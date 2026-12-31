@@ -10,8 +10,8 @@
     "ignore": [
       "dist",
       "node_modules",
-      ".peeko",
-      ".peeko-cache",
+      ".prizlo",
+      ".prizlo-cache",
       ".wrangler",
       "fixtures",
       "pnpm-lock.yaml"

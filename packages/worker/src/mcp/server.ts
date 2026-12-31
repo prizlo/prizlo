@@ -1,5 +1,5 @@
-import type { PeekoManifest } from '@peeko/core';
-import type { PeekoEnv } from '../auth/githubTeam.js';
+import type { PrizloManifest } from '@prizlo/core';
+import type { PrizloEnv } from '../auth/githubTeam.js';
 import { verifyMcpBearerToken } from '../auth/mcpToken.js';
 import {
   assertMcpCallAllowed,
@@ -17,7 +17,7 @@ interface JsonRpcRequest {
 const META_TOOLS = [
   {
     name: 'search_endpoints',
-    description: 'Search endpoints in the pinned Peeko API manifest by keyword or module name.',
+    description: 'Search endpoints in the pinned Prizlo API manifest by keyword or module name.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -42,7 +42,7 @@ const META_TOOLS = [
   {
     name: 'call_stage_endpoint',
     description:
-      'Call a Stage endpoint through Peeko edge guardrails (read-only default, Prod blocked, untrusted response framing).',
+      'Call a Stage endpoint through Prizlo edge guardrails (read-only default, Prod blocked, untrusted response framing).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -84,8 +84,8 @@ function jsonRpcError(
 
 export async function handleMcpRequest(
   request: Request,
-  env: PeekoEnv,
-  manifest: PeekoManifest,
+  env: PrizloEnv,
+  manifest: PrizloManifest,
 ): Promise<Response> {
   if (request.method === 'OPTIONS') {
     return new Response(null, {
@@ -105,7 +105,7 @@ export async function handleMcpRequest(
 
   const token = await verifyMcpBearerToken(request, env);
   if (!token) {
-    return jsonRpcError(null, -32001, 'Unauthorized: valid 24h Peeko MCP token required', 401);
+    return jsonRpcError(null, -32001, 'Unauthorized: valid 24h Prizlo MCP token required', 401);
   }
 
   let rpc: JsonRpcRequest;
@@ -120,7 +120,7 @@ export async function handleMcpRequest(
       protocolVersion: '2025-03-26',
       capabilities: { tools: {} },
       serverInfo: {
-        name: 'peeko-mcp',
+        name: 'prizlo-mcp',
         version: '0.1.0',
         manifestSha256: manifest.manifestSha256,
       },
