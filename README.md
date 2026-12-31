@@ -10,11 +10,11 @@ Turn any backend repo into a **\$0/month, GitHub-Team-gated Web API UI, stateles
 
 | Package | Description |
 | --- | --- |
-| `@prizlo/core` | Pure JS/TS AST scanners + Hoppscotch generator (Node & browser safe) |
+| `@prizlo/core` | Pure JS/TS AST route and validator scanners (Node & browser safe) |
 | `@prizlo/contract` | `llms-api.txt` generator, deterministic lockfile, breaking-change differ |
 | `@prizlo/worker` | Cloudflare Workers runtime: GitHub Team OAuth, 3-tool `/mcp`, Stage proxy |
-| `@prizlo/ui` | Official Hoppscotch static UI extractor + `localStorage` pre-seeder |
-| `prizlo` | CLI: `init`, `build`, `dev`, `verify`, `diff` |
+| `@prizlo/ui` | Pre-compiled React 19 + Tailwind v4 Obsidian-Stage Web API Playground (zero runtime deps, calm daily-driver UI) |
+| `prizlo` | CLI: `init`, `build`, `dev`, `verify`, `diff`, `doctor` |
 
 ## Quickstart
 

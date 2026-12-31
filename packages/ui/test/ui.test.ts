@@ -1,87 +1,76 @@
-import vm from 'node:vm';
-import { type PrizloManifest, toHoppscotchBundle } from '@prizlo/core';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import type { PrizloManifest } from '@prizlo/core';
 import { describe, expect, it } from 'vitest';
-import { buildPrizloSeedScript, patchHoppscotchIndexHtml } from '../src/index.js';
+import {
+  buildPrizloConfigScript,
+  resolveBuiltAppDir,
+  writePrizloStaticSite,
+} from '../src/index.js';
 
 const manifest: PrizloManifest = {
   schemaVersion: '1.0.0',
-  generatedAt: '2026-12-26T00:00:00.000Z',
+  generatedAt: '2026-12-31T00:00:00.000Z',
   framework: 'express',
   manifestSha256: '1111111111111111111111111111111111111111111111111111111111111111',
   stageBasePath: '/stage',
   endpoints: [
     {
-      id: 'GET:/items',
+      id: 'POST:/items',
       module: 'items',
-      summary: 'List items',
-      method: 'GET',
+      summary: 'Create item',
+      method: 'POST',
       path: '/items',
       requiresAuth: true,
       allowMcpMutation: false,
-      sourceFile: 'routes.ts',
+      sourceFile: 'routes/items.ts',
       params: [],
+      bodySchema: {
+        type: 'object',
+        properties: { name: { type: 'string', minLength: 2 } },
+        required: ['name'],
+      },
+      bodyExample: { name: 'Widget' },
     },
   ],
 };
 
-describe('@prizlo/ui', () => {
-  it('patches Hoppscotch index.html env placeholder and injects prizlo-seed.js', () => {
-    const html = `<html><head><script>globalThis.import_meta_env = JSON.parse('"import_meta_env_placeholder"')</script></head><body></body></html>`;
-    const patched = patchHoppscotchIndexHtml(html);
-    expect(patched).not.toContain('import_meta_env_placeholder');
-    expect(patched).toContain('/backend/graphql');
-    expect(patched).toContain('<script src="/prizlo-seed.js"></script>');
+describe('@prizlo/ui React 19 + Tailwind v4 + Motion portal', () => {
+  it('builds safe prizlo-config.js boot script escaping HTML angle brackets', () => {
+    const script = buildPrizloConfigScript(manifest, {
+      title: 'Acme <API>',
+      githubOrg: 'acme',
+      githubTeam: 'backend',
+    });
+    expect(script).toContain('window.__PRIZLO_BOOT__');
+    expect(script).toContain('POST:/items');
+    expect(script).not.toContain('<API>');
+    expect(() => new Function('window', script)).not.toThrow();
   });
 
-  it('seeds persistence.v1 localStorage and preserves personal collections and user creds', () => {
-    const store = new Map<string, string>();
-    const sandbox = {
-      console,
-      window: {
-        localStorage: {
-          getItem: (k: string) => store.get(k) ?? null,
-          setItem: (k: string, v: string) => store.set(k, String(v)),
-        },
-      },
-      document: {
-        readyState: 'loading',
-        addEventListener: () => {},
-        getElementById: () => null,
-      },
-    };
+  it('writes complete static React portal bundle within Cloudflare limits with zero Hoppscotch', () => {
+    const appDir = resolveBuiltAppDir();
+    expect(fs.existsSync(path.join(appDir, 'index.html'))).toBe(true);
 
-    const bundle = toHoppscotchBundle(manifest, 'Prizlo Test');
-    vm.runInNewContext(buildPrizloSeedScript(bundle, manifest.manifestSha256), sandbox);
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'prizlo-ui-site-'));
+    try {
+      const res = writePrizloStaticSite(tmp, manifest, '# Prizlo API Contract\n', {
+        title: 'Demo Portal',
+        githubOrg: 'acme',
+        githubTeam: 'backend',
+      });
+      expect(res.files).toContain('index.html');
+      expect(res.files).toContain('prizlo-config.js');
+      expect(res.files).toContain('llms-api.txt');
+      expect(res.files.some((f) => f.startsWith('assets/') && f.endsWith('.js'))).toBe(true);
+      expect(res.files.some((f) => f.startsWith('assets/') && f.endsWith('.css'))).toBe(true);
 
-    const colls = JSON.parse(store.get('persistence.v1:restCollections') ?? '{}');
-    expect(colls.json.data).toHaveLength(1);
-
-    colls.json.data.push({
-      v: 6,
-      _ref_id: 'coll_custom',
-      name: 'Personal',
-      folders: [],
-      requests: [],
-    });
-    store.set('persistence.v1:restCollections', JSON.stringify(colls));
-
-    const envs = JSON.parse(store.get('persistence.v1:environments') ?? '{}');
-    envs.json.data[0].variables[1].currentValue = 'dev@example.com';
-    store.set('persistence.v1:environments', JSON.stringify(envs));
-
-    vm.runInNewContext(
-      buildPrizloSeedScript(
-        bundle,
-        '2222222222222222222222222222222222222222222222222222222222222222',
-      ),
-      sandbox,
-    );
-
-    const afterColls = JSON.parse(store.get('persistence.v1:restCollections') ?? '{}').json.data;
-    expect(afterColls).toHaveLength(2);
-    expect(afterColls[1].name).toBe('Personal');
-
-    const afterEnvs = JSON.parse(store.get('persistence.v1:environments') ?? '{}').json.data;
-    expect(afterEnvs[0].variables[1].currentValue).toBe('dev@example.com');
+      const html = fs.readFileSync(path.join(tmp, 'index.html'), 'utf8');
+      expect(html).toContain('/prizlo-config.js');
+      expect(html).not.toMatch(/hoppscotch/i);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });

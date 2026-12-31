@@ -3,13 +3,14 @@ import path from 'node:path';
 import { parseContractLock } from '@prizlo/contract';
 import { assertSafeStageOrigin } from '@prizlo/worker';
 
+const EMBEDDED_JWT_REGEX = /Bearer\s+eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/;
+
 export function runVerifyCommand(cwd: string): {
   endpointCount: number;
   manifestSha256: string;
 } {
   const distDir = path.join(cwd, '.prizlo/dist');
   const lockPath = path.join(distDir, 'contract-lock.json');
-  const envsPath = path.join(distDir, 'hoppscotch-environments.json');
 
   if (!fs.existsSync(lockPath)) {
     throw new Error('Missing .prizlo/dist/contract-lock.json. Run "prizlo build" first.');
@@ -32,23 +33,15 @@ export function runVerifyCommand(cwd: string): {
   if (/https?:\/\/(?:api|prod|production)\./i.test(serialized)) {
     throw new Error('Production URL detected in generated Prizlo manifest.');
   }
+  if (EMBEDDED_JWT_REGEX.test(serialized)) {
+    throw new Error('Embedded Bearer JWT detected in generated Prizlo manifest.');
+  }
 
-  if (fs.existsSync(envsPath)) {
-    const envs = JSON.parse(fs.readFileSync(envsPath, 'utf8')) as Array<{
-      name: string;
-      variables: Array<{
-        key: string;
-        secret: boolean;
-        initialValue: string;
-        currentValue: string;
-      }>;
-    }>;
-    for (const env of envs) {
-      for (const v of env.variables) {
-        if (v.secret && (v.initialValue !== '' || v.currentValue !== '')) {
-          throw new Error(`Secret variable "${v.key}" in "${env.name}" must be empty.`);
-        }
-      }
+  const siteConfigPath = path.join(cwd, '.prizlo/site/prizlo-config.js');
+  if (fs.existsSync(siteConfigPath)) {
+    const cfgText = fs.readFileSync(siteConfigPath, 'utf8');
+    if (EMBEDDED_JWT_REGEX.test(cfgText)) {
+      throw new Error('Embedded Bearer JWT detected in generated static portal config.');
     }
   }
 

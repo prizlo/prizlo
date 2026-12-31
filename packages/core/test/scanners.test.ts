@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scanVirtualFiles, toHoppscotchBundle } from '../src/index.js';
+import { scanVirtualFiles } from '../src/index.js';
 
 describe('@prizlo/core scanners', () => {
   it('scans Express routes with mounted prefix, auth middleware, Zod schema, and inline override', async () => {
@@ -114,7 +114,7 @@ async def create_project(payload: CreateProject, user = Depends(get_current_user
     expect((postEp?.bodySchema as { required?: string[] })?.required).toEqual(['name', 'seats']);
   });
 
-  it('applies .prizlo.overrides.json and exports valid Hoppscotch v6 + v2 bundle without secrets', async () => {
+  it('applies .prizlo.overrides.json to ignore routes and override summaries cleanly', async () => {
     const manifest = await scanVirtualFiles({
       'package.json': '{"dependencies":{"express":"^4"}}',
       'routes.js': `
@@ -128,22 +128,7 @@ async def create_project(payload: CreateProject, user = Depends(get_current_user
     });
 
     expect(manifest.endpoints.map((e) => e.id)).toEqual(['GET:/users']);
-    const bundle = toHoppscotchBundle(manifest, 'Demo');
-    expect(bundle.collection.v).toBe(6);
-    expect(bundle.environments).toHaveLength(4);
-    for (const env of bundle.environments) {
-      expect(env.v).toBe(2);
-      const vars = env.variables as Array<{
-        secret: boolean;
-        initialValue: string;
-        currentValue: string;
-      }>;
-      for (const v of vars) {
-        if (v.secret) {
-          expect(v.initialValue).toBe('');
-          expect(v.currentValue).toBe('');
-        }
-      }
-    }
+    expect(manifest.endpoints[0].summary).toBe('List Users');
+    expect(manifest.endpoints[0].requiresAuth).toBe(true);
   });
 });

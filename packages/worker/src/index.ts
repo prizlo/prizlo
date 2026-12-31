@@ -15,26 +15,6 @@ export {
 export { mintMcpToken, verifyMcpBearerToken } from './auth/mcpToken.js';
 export { buildStageProxyRequest } from './proxy/stage.js';
 
-function handleStaticHoppscotchBackend(request: Request): Response | null {
-  const url = new URL(request.url);
-  if (!url.pathname.startsWith('/backend/')) return null;
-
-  const headers = {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store',
-  };
-  if (url.pathname === '/backend/graphql') {
-    return new Response(JSON.stringify({ errors: [{ message: 'auth/cookies_not_found' }] }), {
-      status: 200,
-      headers,
-    });
-  }
-  if (url.pathname === '/backend/v1/auth/providers') {
-    return new Response(JSON.stringify({ providers: [] }), { status: 200, headers });
-  }
-  return new Response(JSON.stringify({ ok: true, mode: 'static' }), { status: 200, headers });
-}
-
 export function createPrizloWorker(manifest: PrizloManifest, llmsApiTxt: string) {
   return {
     async fetch(request: Request, env: PrizloEnv): Promise<Response> {
@@ -49,9 +29,6 @@ export function createPrizloWorker(manifest: PrizloManifest, llmsApiTxt: string)
       if (url.pathname === '/mcp') {
         return handleMcpRequest(request, env, manifest);
       }
-
-      const backendRes = handleStaticHoppscotchBackend(request);
-      if (backendRes) return backendRes;
 
       const session = await getActiveSession(request, env);
       if (!session) {

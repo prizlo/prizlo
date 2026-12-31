@@ -1,13 +1,27 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { generateLlmsApiTxt, serializeContractLock } from '@prizlo/contract';
-import { type ScanOptions, scanVirtualFiles, toHoppscotchBundle } from '@prizlo/core';
-import {
-  buildPrizloSeedScript,
-  ensureHoppscotchStaticUi,
-  patchHoppscotchIndexHtml,
-} from '@prizlo/ui';
+import { type ScanOptions, scanVirtualFiles } from '@prizlo/core';
+import { writePrizloStaticSite } from '@prizlo/ui';
 import { readRepoVirtualFiles } from '../fs/readRepo.js';
+
+function resolveWorkerRuntimePath(): string {
+  if (typeof import.meta.resolve === 'function') {
+    return fileURLToPath(import.meta.resolve('@prizlo/worker'));
+  }
+  let dir = path.dirname(fileURLToPath(import.meta.url));
+  for (let i = 0; i < 6; i++) {
+    const nm = path.join(dir, 'node_modules', '@prizlo', 'worker', 'dist', 'index.js');
+    if (fs.existsSync(nm)) return nm;
+    const mono = path.join(dir, 'worker', 'dist', 'index.js');
+    if (fs.existsSync(mono)) return mono;
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  throw new Error('Could not locate @prizlo/worker runtime bundle.');
+}
 
 export interface BuildOptions {
   cwd: string;
@@ -26,6 +40,8 @@ export async function runBuildCommand(options: BuildOptions): Promise<{
     ? (JSON.parse(fs.readFileSync(configPath, 'utf8')) as {
         framework?: ScanOptions['framework'];
         stageBasePath?: string;
+        githubOrg?: string;
+        githubTeam?: string;
       })
     : {};
 
@@ -37,7 +53,6 @@ export async function runBuildCommand(options: BuildOptions): Promise<{
 
   const llmsTxt = generateLlmsApiTxt(manifest);
   const lockJson = serializeContractLock(manifest);
-  const hoppBundle = toHoppscotchBundle(manifest, `Prizlo (${path.basename(options.cwd)})`);
 
   const outDir = path.join(options.cwd, '.prizlo/dist');
   fs.mkdirSync(outDir, { recursive: true });
@@ -47,16 +62,13 @@ export async function runBuildCommand(options: BuildOptions): Promise<{
   );
   fs.writeFileSync(path.join(outDir, 'llms-api.txt'), llmsTxt, 'utf8');
   fs.writeFileSync(path.join(outDir, 'contract-lock.json'), lockJson, 'utf8');
-  fs.writeFileSync(
-    path.join(outDir, 'hoppscotch-collection.json'),
-    `${JSON.stringify(hoppBundle.collection, null, 2)}\n`,
-  );
-  fs.writeFileSync(
-    path.join(outDir, 'hoppscotch-environments.json'),
-    `${JSON.stringify(hoppBundle.environments, null, 2)}\n`,
-  );
 
-  const workerEntry = `import { createPrizloWorker } from '@prizlo/worker';
+  // Copy self-contained @prizlo/worker runtime alongside worker.mjs so wrangler deploy
+  // works in any repo (Python, Go, Rust, Node) without installing @prizlo/worker locally.
+  const workerRuntimeSrc = resolveWorkerRuntimePath();
+  fs.copyFileSync(workerRuntimeSrc, path.join(outDir, 'prizlo-worker-runtime.mjs'));
+
+  const workerEntry = `import { createPrizloWorker } from './prizlo-worker-runtime.mjs';
 import manifest from './prizlo-manifest.json' with { type: 'json' };
 const llmsApiTxt = ${JSON.stringify(llmsTxt)};
 export default createPrizloWorker(manifest, llmsApiTxt);
@@ -64,21 +76,12 @@ export default createPrizloWorker(manifest, llmsApiTxt);
   fs.writeFileSync(path.join(outDir, 'worker.mjs'), workerEntry, 'utf8');
 
   if (!options.jsonOnly) {
-    const cacheRoot = path.join(options.cwd, '.prizlo-cache');
-    const cachedUiDir = await ensureHoppscotchStaticUi(cacheRoot);
     const siteDir = path.join(options.cwd, '.prizlo/site');
-    fs.rmSync(siteDir, { recursive: true, force: true });
-    fs.cpSync(cachedUiDir, siteDir, { recursive: true });
-
-    const indexPath = path.join(siteDir, 'index.html');
-    const patchedHtml = patchHoppscotchIndexHtml(fs.readFileSync(indexPath, 'utf8'));
-    fs.writeFileSync(indexPath, patchedHtml, 'utf8');
-    fs.writeFileSync(
-      path.join(siteDir, 'prizlo-seed.js'),
-      buildPrizloSeedScript(hoppBundle, manifest.manifestSha256),
-      'utf8',
-    );
-    fs.writeFileSync(path.join(siteDir, 'llms-api.txt'), llmsTxt, 'utf8');
+    writePrizloStaticSite(siteDir, manifest, llmsTxt, {
+      title: path.basename(options.cwd),
+      githubOrg: fileConfig.githubOrg,
+      githubTeam: fileConfig.githubTeam,
+    });
   }
 
   return {

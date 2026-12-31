@@ -99,6 +99,10 @@ on:
   push:
     branches: [develop, staging]
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   prizlo:
     runs-on: ubuntu-latest

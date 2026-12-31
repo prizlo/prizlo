@@ -210,18 +210,13 @@ describe('@prizlo/worker OWASP 5-lock guards & 3-tool MCP', () => {
     expect(methodNotAllowed.headers.get('allow')).toContain('POST');
   });
 
-  it('answers Hoppscotch /backend/graphql probe and serves RFC 9728 OAuth 2.1 metadata', async () => {
+  it('serves RFC 9728 OAuth 2.1 protected-resource metadata', async () => {
     const worker = createPrizloWorker(testManifest, '# llms');
-    const gqlRes = await worker.fetch(
-      new Request('https://portal.example.com/backend/graphql', { method: 'POST' }),
-      baseEnv,
-    );
-    expect(await gqlRes.json()).toEqual({ errors: [{ message: 'auth/cookies_not_found' }] });
-
     const wellKnown = await worker.fetch(
       new Request('https://portal.example.com/.well-known/oauth-protected-resource'),
       baseEnv,
     );
+    expect(wellKnown.status).toBe(200);
     expect(await wellKnown.json()).toMatchObject({
       resource: 'https://portal.example.com/mcp',
     });

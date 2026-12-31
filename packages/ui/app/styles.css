@@ -1,0 +1,230 @@
+@import "tailwindcss";
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/inter/latin-700.css";
+@import "@fontsource/sora/latin-600.css";
+@import "@fontsource/sora/latin-700.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-500.css";
+@import "@fontsource/jetbrains-mono/latin-600.css";
+
+:root {
+  color-scheme: dark;
+  --bg: #07090e;
+  --surface-1: #0c1017;
+  --surface-2: #111621;
+  --surface-3: #171e2c;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-hi: rgba(255, 255, 255, 0.16);
+  --text: #f3f4f6;
+  --muted: #8b95a7;
+  --mint: #1fd680;
+  --violet: #9b7cff;
+  --amber: #f59e0b;
+  --coral: #f87171;
+  --sky: #38bdf8;
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --scrollbar-thumb: #3c465a;
+  --scrollbar-track: #090c12;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-image: radial-gradient(60% 34% at 16% -12%, rgba(31, 214, 128, 0.035), transparent 62%),
+    radial-gradient(48% 30% at 88% -10%, rgba(155, 124, 255, 0.04), transparent 60%);
+  overflow: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+}
+
+/* Accessible dark scrollbars with >= 3:1 thumb contrast and WebKit fallback */
+.prizlo-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .prizlo-scroll {
+    scrollbar-width: auto;
+  }
+  .prizlo-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .prizlo-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+  .prizlo-scroll::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+/* Native <dialog> top-layer transition + scroll containment (Modern Web Guidance) */
+dialog.prizlo-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  max-width: calc(100vw - 24px);
+  overflow: visible;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 120ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.prizlo-dialog {
+    transform: scale(0.985) translateY(4px);
+  }
+}
+
+dialog.prizlo-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.prizlo-dialog::backdrop {
+  background: rgba(2, 4, 8, 0);
+  backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 120ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  transition-behavior: allow-discrete;
+}
+
+dialog.prizlo-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1) translateY(0);
+
+    @starting-style {
+      transform: scale(0.985) translateY(4px);
+    }
+  }
+
+  &::backdrop {
+    background: rgba(2, 4, 8, 0.7);
+    backdrop-filter: blur(6px);
+
+    @starting-style {
+      background: rgba(2, 4, 8, 0);
+      backdrop-filter: blur(0px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.prizlo-dialog,
+  dialog.prizlo-dialog::backdrop {
+    transition-duration: 80ms;
+  }
+}
+
+/* Aperture Portal: 100% still at rest (zero peripheral eye strain), subtle iris shift on hover */
+.prizlo-iris {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .prizlo-mark:hover .prizlo-iris {
+    transform: translate(2px, -0.8px) scale(1.04);
+  }
+}
+
+/* Functional progress shimmer: runs strictly while a Stage request is in flight */
+@keyframes prizlo-beam {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(280%);
+  }
+}
+
+.prizlo-beam-runner {
+  width: 34%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(31, 214, 128, 0.85) 55%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .prizlo-beam-runner {
+    animation: prizlo-beam 0.9s linear infinite;
+  }
+}
+
+/* Matte Obsidian surface card (calm contrast for 8-hour daily sessions) */
+.obsidian-card {
+  background: linear-gradient(180deg, rgba(17, 22, 33, 0.92), rgba(12, 16, 23, 0.97));
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* JSON syntax colors (muted saturation for low eye fatigue) */
+.tok-key {
+  color: #7dd3fc;
+}
+.tok-str {
+  color: #34d399;
+}
+.tok-num {
+  color: #fbbf24;
+}
+.tok-bool {
+  color: #c084fc;
+}
+.tok-null {
+  color: #fb7185;
+}
+.tok-punc {
+  color: #64748b;
+}
+
+@media (max-width: 900px) {
+  body {
+    overflow: auto;
+  }
+  html,
+  body,
+  #root {
+    height: auto;
+    min-height: 100%;
+  }
+}

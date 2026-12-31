@@ -25,8 +25,6 @@ export type {
   VirtualFileMap,
 } from './types.js';
 export { canonicalStringify, computeSha256Hex } from './hash.js';
-export { toHoppscotchBundle } from './generators/hoppscotch.js';
-export type { HoppscotchBundle } from './generators/hoppscotch.js';
 
 export const BUILT_IN_SCANNERS: PrizloScanner[] = [expressScanner, nextjsScanner, fastapiScanner];
 

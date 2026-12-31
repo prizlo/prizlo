@@ -7,7 +7,7 @@ import { runDoctorCommand } from './commands/doctor.js';
 import { runInitCommand } from './commands/init.js';
 import { runVerifyCommand } from './commands/verify.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 
 function getFlagValue(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag);
